@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran: Rantai Makanan dan Hubungan Antar Makhluk Hidup</title>
+    <!-- Memuat Tailwind CSS dari CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Mengatur font dasar dan memastikan tampilan yang rapi */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc; /* Latar belakang abu-abu muda */
+        }
+        .card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .arrow {
+            /* Gaya untuk panah di antara elemen rantai makanan */
+            font-size: 2rem;
+            color: #10b981; /* Hijau Emerald */
+            line-height: 1;
+            margin: 0 1rem;
+            animation: pulse-arrow 2s infinite;
+        }
+        @keyframes pulse-arrow {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        .section-title {
+            border-bottom: 3px solid #f97316; /* Garis bawah oranye */
+            padding-bottom: 0.5rem;
+        }
+
+        /* Gaya untuk elemen Drag & Drop */
+        .draggable-item {
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s;
+            background-color: #fff;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+        }
+        .drop-target {
+            min-height: 8rem; /* Memberikan ruang yang cukup untuk elemen dilepas */
+            border: 2px dashed #9ca3af; /* Abu-abu dashed */
+            background-color: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .drop-target.drag-over {
+            border-color: #f97316; /* Oranye saat di atasnya */
+            background-color: #fff7ed; /* Latar belakang oranye muda */
+        }
+        
+        /* Responsif untuk tampilan mobile */
+        @media (max-width: 768px) {
+            .chain-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .arrow {
+                transform: rotate(90deg);
+                margin: 1rem 0;
+            }
+            .card {
+                width: 90%; /* Lebar penuh di mobile */
+            }
+            #game-elements {
+                flex-direction: column;
+            }
+            #organism-pool {
+                order: 2; /* Pindahkan pool ke bawah di mobile */
+            }
+            #drop-zone-container {
+                order: 1; /* Pindahkan drop zone ke atas di mobile */
+                width: 100%;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-green-500 to-teal-500 p-6 md:p-10 text-white">
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-2">Ekosistem dan Rantai Makanan</h1>
+            <p class="text-xl opacity-90">Mempelajari hubungan timbal balik antara makhluk hidup dan aliran energi.</p>
+        </header>
+
+        <!-- Bagian Hubungan Antar Makhluk Hidup (Simbiosis) -->
+        <section class="p-6 md:p-10">
+            <h2 class="section-title text-3xl font-bold text-gray-800 mb-6">1. Hubungan Antar Makhluk Hidup (Simbiosis)</h2>
+            <div id="simbiosis-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Data akan diisi oleh JavaScript -->
+            </div>
+            
+        </section>
+
+        <!-- Bagian Rantai Makanan -->
+        <section class="p-6 md:p-10 bg-gray-50 border-t-2 border-gray-200">
+            <h2 class="section-title text-3xl font-bold text-gray-800 mb-8">2. Rantai Makanan</h2>
+
+            <!-- Deskripsi Aliran Energi -->
+            <div class="mb-8 p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg">
+                <p class="text-lg text-gray-700">Rantai makanan adalah proses perpindahan energi makanan dari sumber daya tumbuhan melalui serangkaian organisme yang makan dan dimakan.</p>
+            </div>
+
+            <!-- Visualisasi Rantai Makanan Sederhana -->
+            <h3 class="text-2xl font-semibold text-green-700 mb-4">Contoh Rantai Makanan di Sawah:</h3>
+            <div class="chain-container flex flex-wrap justify-center items-center text-center">
+                
+                <!-- Produsen -->
+                <div id="produsen-card" class="card bg-green-100 p-4 rounded-lg w-full md:w-56 mb-4 md:mb-0 border-2 border-green-500">
+                    <span class="text-4xl">🌿</span>
+                    <h4 class="font-bold text-xl mt-2 text-green-800">Padi (Produsen)</h4>
+                    <p class="text-sm">Menghasilkan makanan sendiri melalui fotosintesis.</p>
+                </div>
+                
+                <span class="arrow">→</span>
+                
+                <!-- Konsumen I -->
+                <div id="konsumen1-card" class="card bg-blue-100 p-4 rounded-lg w-full md:w-56 mb-4 md:mb-0 border-2 border-blue-500">
+                    <span class="text-4xl">🦗</span>
+                    <h4 class="font-bold text-xl mt-2 text-blue-800">Belalang (Konsumen I)</h4>
+                    <p class="text-sm">Herbivora. Memakan Padi.</p>
+                </div>
+
+                <span class="arrow">→</span>
+                
+                <!-- Konsumen II -->
+                <div id="konsumen2-card" class="card bg-red-100 p-4 rounded-lg w-full md:w-56 mb-4 md:mb-0 border-2 border-red-500">
+                    <span class="text-4xl">🐸</span>
+                    <h4 class="font-bold text-xl mt-2 text-red-800">Katak (Konsumen II)</h4>
+                    <p class="text-sm">Karnivora. Memakan Belalang.</p>
+                </div>
+
+                <span class="arrow">→</span>
+
+                <!-- Konsumen III -->
+                <div id="konsumen3-card" class="card bg-purple-100 p-4 rounded-lg w-full md:w-56 mb-4 md:mb-0 border-2 border-purple-500">
+                    <span class="text-4xl">🐍</span>
+                    <h4 class="font-bold text-xl mt-2 text-purple-800">Ular (Konsumen III)</h4>
+                    <p class="text-sm">Karnivora. Memakan Katak.</p>
+                </div>
+
+            </div>
+            
+
+            <!-- Dekomposer (Penting) -->
+            <div class="mt-8 text-center p-6 bg-gray-200 rounded-lg">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-3">Peran Dekomposer</h3>
+                <p class="text-lg text-gray-700">Ketika Ular mati, energinya akan diuraikan oleh Dekomposer (Pengurai) seperti <span class="font-bold text-green-700">bakteri dan jamur</span>, mengembalikan nutrisi ke tanah untuk Padi.</p>
+            </div>
+        </section>
+
+        <!-- Bagian Permainan Rantai Makanan (BARU) -->
+        <section class="p-6 md:p-10 bg-indigo-50 border-t-4 border-indigo-500">
+            <h2 class="section-title text-3xl font-bold text-gray-800 mb-6">3. Susun Rantai Makanan (Permainan)</h2>
+            <p class="text-lg text-gray-700 mb-6">Seret dan lepaskan organisme di bawah ini ke dalam kotak urutan yang benar!</p>
+
+            <!-- Area Drop Zone (Urutan Rantai Makanan) -->
+            <div id="drop-zone-container" class="flex flex-wrap justify-center items-center mb-6">
+                <!-- Drop targets akan diisi oleh JS -->
+            </div>
+
+            <!-- Area Drag Pool (Organisme Acak) -->
+            <div id="organism-pool" class="flex flex-wrap justify-center gap-4 p-4 bg-indigo-100 rounded-lg shadow-inner mb-6">
+                <!-- Draggable items akan diisi oleh JS -->
+            </div>
+            
+            <!-- Tombol dan Feedback -->
+            <div class="flex flex-col md:flex-row justify-center items-center gap-4">
+                <button id="check-button" onclick="checkChain()" class="px-6 py-3 bg-fuchsia-600 text-white font-bold rounded-full shadow-lg hover:bg-fuchsia-700 transition duration-300 transform hover:scale-105">
+                    Periksa Jawaban
+                </button>
+                <button id="reset-button" onclick="initGame()" class="px-6 py-3 bg-gray-500 text-white font-bold rounded-full shadow-lg hover:bg-gray-600 transition duration-300">
+                    Mulai Ulang
+                </button>
+            </div>
+            <div id="feedback-message" class="mt-4 text-center text-2xl font-extrabold min-h-8"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 p-4 text-center text-white">
+            <p class="text-sm">&copy; 2025 Media Pembelajaran Biologi. Desain Responsif dengan Tailwind CSS.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // Data Simbiosis (dari versi sebelumnya)
+        document.addEventListener('DOMContentLoaded', () => {
+            const simbiosisData = [
+                {
+                    title: "Mutualisme",
+                    icon: "🤝",
+                    color: "bg-green-500",
+                    description: "Hubungan yang saling menguntungkan. Contoh: Kupu-kupu dengan bunga."
+                },
+                {
+                    title: "Komensalisme",
+                    icon: "🌱",
+                    color: "bg-blue-500",
+                    description: "Satu pihak untung, pihak lain tidak untung dan tidak rugi. Contoh: Ikan remora dengan ikan hiu."
+                },
+                {
+                    title: "Parasitisme",
+                    icon: "🦟",
+                    color: "bg-red-500",
+                    description: "Satu pihak untung, pihak lain dirugikan. Contoh: Nyamuk dengan manusia."
+                }
+            ];
+
+            const simbiosisContainer = document.getElementById('simbiosis-container');
+
+            simbiosisData.forEach(item => {
+                const card = `
+                    <div class="card bg-white rounded-xl p-6 border-t-8 ${item.color} shadow-lg hover:shadow-xl">
+                        <div class="text-5xl mb-3 text-center">${item.icon}</div>
+                        <h3 class="text-xl font-bold mb-2 text-gray-900">${item.title}</h3>
+                        <p class="text-gray-600">${item.description}</p>
+                    </div>
+                `;
+                simbiosisContainer.innerHTML += card;
+            });
+
+            // Interaksi klik Rantai Makanan (dari versi sebelumnya)
+            const cards = document.querySelectorAll('.chain-container .card');
+            cards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('border-4');
+                    card.classList.toggle('border-yellow-400');
+                });
+            });
+
+            // Memanggil inisialisasi permainan saat DOM selesai dimuat
+            initGame();
+        });
+
+        // --- Logika Permainan Drag & Drop ---
+
+        // Definisi rantai makanan yang benar dan data organisme
+        const CORRECT_CHAIN = [
+            { id: 'padi', name: 'Padi', emoji: '🌿', role: 'Produsen', color: 'bg-green-300' },
+            { id: 'belalang', name: 'Belalang', emoji: '🦗', role: 'Konsumen I', color: 'bg-yellow-300' },
+            { id: 'katak', name: 'Katak', emoji: '🐸', role: 'Konsumen II', color: 'bg-orange-300' },
+            { id: 'ular', name: 'Ular', emoji: '🐍', role: 'Konsumen III', color: 'bg-red-300' },
+            { id: 'elang', name: 'Elang', emoji: '🦅', role: 'Konsumen Puncak', color: 'bg-purple-300' },
+        ];
+
+        let currentChain = []; // Akan menyimpan urutan organisme yang di-drop
+
+        // Fungsi untuk mengacak array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Fungsi inisialisasi permainan (Mulai Ulang)
+        function initGame() {
+            const pool = document.getElementById('organism-pool');
+            const dropContainer = document.getElementById('drop-zone-container');
+            const feedback = document.getElementById('feedback-message');
+
+            pool.innerHTML = '';
+            dropContainer.innerHTML = '';
+            feedback.innerHTML = '';
+            feedback.className = 'mt-4 text-center text-2xl font-extrabold min-h-8';
+
+            // 1. Buat elemen draggable (diacak)
+            const shuffledOrganisms = shuffleArray([...CORRECT_CHAIN]);
+
+            shuffledOrganisms.forEach(org => {
+                const item = document.createElement('div');
+                item.className = `draggable-item p-3 ${org.color} rounded-lg shadow-md border-2 border-gray-300 text-center`;
+                item.setAttribute('draggable', 'true');
+                item.setAttribute('data-organism-id', org.id);
+                item.innerHTML = `<div class="text-3xl">${org.emoji}</div><span class="text-sm font-semibold">${org.name}</span>`;
+                item.addEventListener('dragstart', handleDragStart);
+                pool.appendChild(item);
+            });
+
+            // 2. Buat elemen drop target
+            CORRECT_CHAIN.forEach((org, index) => {
+                const dropTarget = document.createElement('div');
+                dropTarget.className = 'drop-target rounded-lg w-32 h-32 md:w-40 md:h-40 mx-2 flex-shrink-0 relative';
+                dropTarget.setAttribute('data-target-index', index);
+                dropTarget.innerHTML = `<p class="text-gray-500 font-medium absolute top-2 left-2">Urutan ${index + 1}</p>`;
+                dropTarget.addEventListener('dragover', handleDragOver);
+                dropTarget.addEventListener('dragleave', handleDragLeave);
+                dropTarget.addEventListener('drop', handleDrop);
+                dropContainer.appendChild(dropTarget);
+
+                // Tambahkan panah kecuali setelah elemen terakhir
+                if (index < CORRECT_CHAIN.length - 1) {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'arrow text-2xl md:text-4xl hidden md:inline-block';
+                    arrow.textContent = '→';
+                    dropContainer.appendChild(arrow);
+                }
+            });
+
+            currentChain = new Array(CORRECT_CHAIN.length).fill(null);
+        }
+
+        // Fungsi Drag & Drop
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.dataTransfer.setData('text/plain', draggedElement.getAttribute('data-organism-id'));
+            setTimeout(() => {
+                draggedElement.classList.add('opacity-50'); // Efek visual saat menyeret
+            }, 0);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+        
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const target = e.currentTarget;
+            target.classList.remove('drag-over');
+
+            // Hapus item yang mungkin sudah ada di drop target ini
+            if (target.querySelector('.draggable-item')) {
+                // Pindahkan item yang sudah ada kembali ke pool
+                const existingItem = target.querySelector('.draggable-item');
+                document.getElementById('organism-pool').appendChild(existingItem);
+                
+                // Hapus dari currentChain
+                const oldIndex = parseInt(target.getAttribute('data-target-index'));
+                currentChain[oldIndex] = null;
+            }
+
+            // Pindahkan item yang diseret ke drop target
+            draggedElement.classList.remove('opacity-50');
+            target.innerHTML = ''; // Kosongkan target (jika ada teks Urutan x)
+            target.appendChild(draggedElement);
+            
+            // Perbarui state currentChain
+            const droppedId = draggedElement.getAttribute('data-organism-id');
+            const targetIndex = parseInt(target.getAttribute('data-target-index'));
+            currentChain[targetIndex] = droppedId;
+
+            draggedElement = null; // Reset elemen yang diseret
+        }
+
+        // Fungsi untuk memeriksa jawaban
+        function checkChain() {
+            const feedback = document.getElementById('feedback-message');
+            const correctIds = CORRECT_CHAIN.map(item => item.id);
+            const userIds = currentChain;
+
+            // Pastikan semua slot terisi
+            if (userIds.includes(null)) {
+                feedback.textContent = '❌ Semua slot harus terisi sebelum diperiksa!';
+                feedback.className = 'mt-4 text-center text-2xl font-extrabold text-red-600';
+                return;
+            }
+
+            // Periksa urutan
+            const isCorrect = userIds.every((id, index) => id === correctIds[index]);
+
+            if (isCorrect) {
+                feedback.textContent = '🎉 Selamat! Rantai makanan Anda benar!';
+                feedback.className = 'mt-4 text-center text-3xl font-extrabold text-green-600 bg-green-100 p-3 rounded-lg animate-pulse';
+            } else {
+                feedback.textContent = '😥 Jawaban salah. Coba periksa kembali urutan aliran energinya!';
+                feedback.className = 'mt-4 text-center text-2xl font-extrabold text-red-600 bg-red-100 p-3 rounded-lg';
+            }
+        }
+
+    </script>
+</body>
+</html>
+
